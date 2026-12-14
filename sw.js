@@ -1,8 +1,8 @@
-/* DROP の Service Worker
+/* CONNECT の Service Worker
    - 画面（navigate）はネットワーク優先。落ちるときだけキャッシュへ
    - それ以外（JS/CSS/アイコン）はキャッシュ優先で即表示し、背後で更新
 */
-const CACHE = 'connect-shell-v1'
+const CACHE = 'connect-shell-v2'
 const SHELL = ['./', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png']
 
 self.addEventListener('install', (event) => {
