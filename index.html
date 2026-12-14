@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta
+      name="description"
+      content="同一ネットワーク内でブラウザ同士が直接つながり、テキストとファイルを受け渡す P2P ツール。"
+    />
+    <title>CONNECT — 同一ネットワーク内の受け渡し</title>
+
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icons/icon-192.png" type="image/png" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="CONNECT" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" crossorigin src="./assets/index-CM1HLo6b.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DGZBph-R.css">
+  </head>
+  <body>
+    <div class="app" id="app">
+      <!-- ── 左：ルーム一覧 ───────────────────── -->
+      <aside class="sidebar" id="sidebar" aria-label="ルーム一覧">
+        <div class="side-head">
+          <div class="brand"><img class="brand-mark" src="./icons/icon-192.png" alt="" width="18" height="18" />CONNECT</div>
+          <button class="side-close" id="sidebarClose" type="button" aria-label="閉じる">×</button>
+        </div>
+
+        <button class="new-room" id="newRoomBtn" type="button">
+          <span aria-hidden="true">＋</span> 新しいルーム
+        </button>
+
+        <p class="side-section">ルーム</p>
+        <ul class="room-list" id="roomList"></ul>
+        <p class="room-empty" id="roomEmpty">
+          まだルームがありません。<br />「新しいルーム」から始めます。
+        </p>
+
+        <div class="side-foot">
+          <button class="side-link" id="helpBtn" type="button">
+            <span class="side-link-icon" aria-hidden="true">?</span>使い方・ヘルプ
+          </button>
+
+          <button class="side-link" id="settingsBtn" type="button">
+            <span class="side-link-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.6">
+                <circle cx="10" cy="10" r="2.6" />
+                <path d="M10 3v2M10 15v2M3 10h2M15 10h2M5 5l1.4 1.4M13.6 13.6 15 15M15 5l-1.4 1.4M6.4 13.6 5 15" stroke-linecap="round" />
+              </svg>
+            </span>設定
+          </button>
+
+          <div class="state-pill" id="netState" data-state="idle">
+            <i aria-hidden="true"></i><span id="netStateText">待機中</span>
+          </div>
+          <p class="side-note">データは Wi-Fi の中を端末から端末へ。<br />サーバには残りません。</p>
+        </div>
+      </aside>
+
+      <div class="scrim" id="scrim" hidden></div>
+
+      <!-- ── 中央：チャット ───────────────────── -->
+      <main class="main">
+        <header class="main-head">
+          <button class="icon-btn" id="sidebarBtn" type="button" aria-label="ルーム一覧を開く">
+            ☰
+          </button>
+
+          <div class="room-id">
+            <span class="room-code" id="sessionCode">------</span>
+            <span class="room-sub" id="roomSub">接続していません</span>
+          </div>
+
+          <div class="head-right">
+            <button class="shelf-btn" id="shelfBtn" type="button" data-empty="true" aria-label="受け取ったファイル">
+              <span class="shelf-btn-full">受け取ったファイル</span>
+              <span class="shelf-btn-mini">受信</span>
+              <b id="shelfCount">0</b>
+            </button>
+
+            <button class="ghost-btn" id="diagBtn" type="button">診断</button>
+            <button class="ghost-btn ghost-btn--quiet" id="leaveBtn" type="button" hidden>
+              退出
+            </button>
+          </div>
+        </header>
+
+        <!-- 待機・接続前 -->
+        <section class="pane" id="lobby">
+          <div class="welcome">
+            <p class="eyebrow">STEP 1 — 2台をつなぐ</p>
+            <h1>コードを渡して、<em>直接</em>つなぐ。</h1>
+            <p class="lead">
+              片方の端末でルームを作り、表示された 6 文字のコードと 4 桁の PIN
+              をもう片方に入力します。接続後のデータは、Wi-Fi の中を端末から端末へ直接流れます。
+            </p>
+          </div>
+
+          <div class="panes">
+            <article class="card">
+              <div class="card-head"><span class="card-no">01</span><h2>ルームを作る</h2></div>
+              <p class="card-note">この端末が受け側になります。</p>
+              <button class="btn btn--primary" id="createBtn" type="button">ルームを作成</button>
+
+              <div class="ticket" id="ticket" hidden>
+                <div class="ticket-body">
+                  <span class="ticket-label">ルームコード</span>
+                  <div class="ticket-code" id="roomCode">------</div>
+                  <span class="ticket-label">PIN</span>
+                  <div class="ticket-pin" id="roomPin">----</div>
+                </div>
+                <div class="ticket-stub">
+                  <img id="qrImg" alt="参加用の QR コード" width="96" height="96" />
+                </div>
+              </div>
+
+              <p class="hint" id="hostHint" hidden></p>
+            </article>
+
+            <article class="card">
+              <div class="card-head"><span class="card-no">02</span><h2>ルームに参加する</h2></div>
+              <p class="card-note">相手の画面のコードを入力します。</p>
+
+              <label class="field">
+                <span>ルームコード</span>
+                <input
+                  id="codeInput"
+                  inputmode="latin"
+                  autocomplete="off"
+                  autocapitalize="characters"
+                  spellcheck="false"
+                  maxlength="6"
+                  placeholder="K7M2QX"
+                  aria-describedby="joinErr"
+                />
+              </label>
+
+              <label class="field">
+                <span>PIN</span>
+                <input
+                  id="pinInput"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  maxlength="4"
+                  placeholder="1234"
+                  aria-describedby="joinErr"
+                />
+              </label>
+
+              <button class="btn" id="joinBtn" type="button">接続する</button>
+              <p class="err" id="joinErr" role="alert"></p>
+              <p class="hint">QR を読み取るとコードが自動で入ります。PIN は手入力してください。</p>
+            </article>
+          </div>
+        </section>
+
+        <!-- 接続後 -->
+        <section class="chat" id="session" hidden>
+          <div class="thread-wrap">
+            <div class="thread" id="thread" aria-live="polite" aria-label="メッセージ">
+              <p class="thread-empty" id="threadEmpty">
+                まだメッセージはありません。下の入力欄から送ってみてください。
+              </p>
+            </div>
+            <button class="jump" id="jumpBtn" type="button" hidden>最新へ ↓</button>
+          </div>
+
+          <form class="composer" id="composer" autocomplete="off">
+            <div class="attach-strip" id="attachStrip" hidden></div>
+            <div class="composer-box">
+              <button
+                class="attach"
+                id="attachBtn"
+                type="button"
+                aria-label="ファイルを送る"
+                title="ファイルを送る"
+              >
+                ＋
+              </button>
+              <textarea
+                id="msgInput"
+                rows="1"
+                maxlength="2000"
+                placeholder="メッセージを入力"
+                aria-label="メッセージ"
+              ></textarea>
+              <button class="send" id="sendBtn" type="submit">送信</button>
+            </div>
+            <input type="file" id="fileInput" multiple hidden />
+            <div class="composer-foot">
+              <span class="typing" id="typingHint" aria-live="polite"></span>
+              <span class="count" id="charCount">0 / 2000</span>
+            </div>
+          </form>
+        </section>
+      </main>
+
+      <!-- ── 右：診断ログ ─────────────────────── -->
+      <aside class="diag" id="diag" aria-label="診断ログ">
+        <div class="diag-head">
+          <span>診断ログ</span>
+          <span class="diag-acts">
+            <button id="copyLog" type="button">コピー</button>
+            <button id="diagClose" type="button" aria-label="閉じる">×</button>
+          </span>
+        </div>
+        <div class="diag-peer" id="peerChip" hidden>
+          <span class="peer-avatar" id="peerAvatar" aria-hidden="true">?</span>
+          <span class="diag-peer-meta">
+            <strong id="peerName">相手の端末</strong>
+            <span id="peerSub">接続相手</span>
+          </span>
+        </div>
+
+        <div class="diag-row" id="rttBox" data-state="idle" hidden>
+          <span class="diag-row-label">接続</span>
+          <span class="diag-row-value">
+            <i class="diag-dot" aria-hidden="true"></i><b id="qualityText">未接続</b>
+            <span class="diag-sep">·</span><span id="rttValue">—</span> ms
+          </span>
+        </div>
+
+        <ol class="log" id="log"></ol>
+        <p class="diag-note">
+          接続の各段階がここに出ます。つながらないときは、まずこのログを確認してください。
+        </p>
+      </aside>
+    </div>
+
+    <div class="help" id="settings" hidden>
+      <div class="help-veil" id="settingsVeil"></div>
+      <section
+        class="help-panel"
+        id="settingsPanel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="settingsTitle"
+      >
+        <header class="help-head">
+          <div>
+            <p class="eyebrow">SETTINGS</p>
+            <h2 id="settingsTitle">設定</h2>
+          </div>
+          <button class="help-close" id="settingsClose" type="button" aria-label="閉じる">×</button>
+        </header>
+
+        <div class="help-body">
+          <h3 class="help-h">バージョン</h3>
+          <dl class="set-list">
+            <div><dt>アプリ</dt><dd id="appVersion">CONNECT</dd></div>
+            <div><dt>この端末</dt><dd id="appDevice">—</dd></div>
+          </dl>
+          <div class="set-row">
+            <button class="set-btn" id="checkUpdateBtn" type="button">更新を確認</button>
+            <span class="set-note" id="updateNote">最新版かどうかを確認します。</span>
+          </div>
+          <button class="set-btn set-btn--primary" id="applyUpdateBtn" type="button" hidden>
+            更新する
+          </button>
+
+          <h3 class="help-h">バックアップ</h3>
+          <p class="set-lead">
+            受け取ったファイルと、その情報を JSON ファイルに書き出します。機種変更や、ブラウザのデータを消す前にどうぞ。
+          </p>
+          <div class="set-row">
+            <button class="set-btn" id="exportBtn" type="button">書き出す</button>
+            <span class="set-note" id="backupNote">—</span>
+          </div>
+          <div class="set-row">
+            <button class="set-btn" id="importBtn" type="button">読み込む</button>
+            <span class="set-note">書き出した JSON を選びます（同じファイルは上書き）</span>
+          </div>
+          <input type="file" id="backupInput" accept="application/json,.json" hidden />
+          <p class="set-note" id="backupStatus" role="status"></p>
+
+          <h3 class="help-h">このアプリについて</h3>
+          <p class="set-lead">
+            データは端末から端末へ直接流れ、サーバには残りません。受け取ったファイルは、この端末のブラウザ内（IndexedDB）にだけ保存されます。
+          </p>
+        </div>
+      </section>
+    </div>
+
+    <div class="help" id="help" hidden>
+      <div class="help-veil" id="helpVeil"></div>
+      <section
+        class="help-panel"
+        id="helpPanel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="helpTitle"
+      >
+        <header class="help-head">
+          <div>
+            <p class="eyebrow">GUIDE</p>
+            <h2 id="helpTitle">CONNECT の使い方</h2>
+          </div>
+          <button class="help-close" id="helpClose" type="button" aria-label="閉じる">×</button>
+        </header>
+
+        <div class="help-body">
+          <p class="help-lead">
+            2 台の端末を直接つないで、テキストとファイルを渡します。データは端末から端末へ流れ、サーバには残りません。
+          </p>
+
+          <ol class="help-steps">
+            <li>
+              <span class="help-no">1</span>
+              <div>
+                <h3>ルームを作る</h3>
+                <p>
+                  受け取りたい側の端末で「ルームを作成」を押します。6 文字のルームコードと 4 桁の PIN、QR コードが出ます。
+                </p>
+              </div>
+            </li>
+            <li>
+              <span class="help-no">2</span>
+              <div>
+                <h3>相手に渡して参加してもらう</h3>
+                <p>
+                  もう片方の端末で、QR を読み取るかルームコードと PIN を入力して「接続する」を押します。2 台目は「使用中」と出ます（1 対 1 のため）。
+                </p>
+              </div>
+            </li>
+            <li>
+              <span class="help-no">3</span>
+              <div>
+                <h3>送る</h3>
+                <p>
+                  メッセージは下の入力欄から。ファイルは「＋」か、画面へのドラッグ＆ドロップで送れます（1 ファイル 100MB まで）。
+                </p>
+              </div>
+            </li>
+          </ol>
+
+          <h3 class="help-h">つながり具合の見方</h3>
+          <dl class="help-list">
+            <div><dt>接続良好</dt><dd>そのまま使えます。</dd></div>
+            <div><dt>少し遅い</dt><dd>送受信に少し時間がかかります。電波の良い場所がおすすめです。</dd></div>
+            <div><dt>不安定</dt><dd>切れやすい状態です。Wi-Fi に近づくか、再接続してください。</dd></div>
+          </dl>
+          <p class="help-note">細かい数値（遅延 ms）は右の「診断」で確認できます。</p>
+
+          <h3 class="help-h">よくある質問</h3>
+          <ul class="help-faq">
+            <li>
+              <strong>つながらない</strong>
+              <span>2 台が同じ Wi-Fi にいるか確認してください。社内 Wi-Fi などで端末どうしの通信が禁止されている場合はつながりません。</span>
+            </li>
+            <li>
+              <strong>データはどこを通る？</strong>
+              <span>端末から端末へ直接（P2P）。本文やファイルがサーバに保存されることはありません。</span>
+            </li>
+            <li>
+              <strong>アプリとして入れられる？</strong>
+              <span>はい。ブラウザのメニューから「ホーム画面に追加」（iPhone は Safari の共有ボタン）で、アプリのように起動できます。</span>
+            </li>
+            <li>
+              <strong>大きいファイルは？</strong>
+              <span>1 ファイル 100MB までです。超える場合は分割して送ってください。</span>
+            </li>
+            <li>
+              <strong>3 台以上つなげる？</strong>
+              <span>いまは 1 対 1 です。3 台以上は今後の対応になります。</span>
+            </li>
+            <li>
+              <strong>履歴は残る？</strong>
+              <span>受け取ったファイルはこの端末に保存され、「受け取ったファイル」から開けます。会話は画面を閉じると消えます。</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <div class="drop-veil" id="dropVeil" hidden>
+      <span>ここにドロップして送信</span>
+    </div>
+
+  </body>
+</html>
