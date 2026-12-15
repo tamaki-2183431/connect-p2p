@@ -24,8 +24,8 @@
       href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap"
       rel="stylesheet"
     />
-    <script type="module" crossorigin src="./assets/index-BFs2CdVW.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CIYz_8ge.css">
+    <script type="module" crossorigin src="./assets/index-CPfhGHS4.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-D45rl2yR.css">
   </head>
   <body>
     <div class="app" id="app">
@@ -82,6 +82,8 @@
           </div>
 
           <div class="head-right">
+            <span class="queue-badge" id="queueBadge" hidden>未送信 0</span>
+
             <button class="shelf-btn" id="shelfBtn" type="button" data-empty="true" aria-label="受け取ったファイル">
               <span class="shelf-btn-full">受け取ったファイル</span>
               <span class="shelf-btn-mini">受信</span>
@@ -380,11 +382,20 @@
             </li>
             <li>
               <strong>3 台以上つなげる？</strong>
-              <span>いまは 1 対 1 です。3 台以上は今後の対応になります。</span>
+              <span>いまは 2 台までです。3 台以上は次の版で対応します。</span>
             </li>
             <li>
               <strong>履歴は残る？</strong>
               <span>会話とルームはこの端末（ブラウザ内）に保存されます。左の一覧から同じルームを開くと、前回の続きから再開できます。受け取ったファイルは「受け取ったファイル」に残ります。</span>
+            </li>
+
+            <li>
+              <strong>接続が切れたら？</strong>
+              <span>自動でつなぎ直します。切れている間に書いたメッセージは「未送信」として残り、つながった時点で順に送られます。</span>
+            </li>
+            <li>
+              <strong>PIN を間違えると？</strong>
+              <span>5 回続けて間違えると、そのルームは数分間ロックされます（待てば解除されます）。</span>
             </li>
           </ul>
         </div>
