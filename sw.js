@@ -2,7 +2,7 @@
    - 画面（navigate）はネットワーク優先。落ちるときだけキャッシュへ
    - それ以外（JS/CSS/アイコン）はキャッシュ優先で即表示し、背後で更新
 */
-const CACHE = 'connect-shell-v5'
+const CACHE = 'connect-shell-v6'
 const SHELL = ['./', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png']
 
 self.addEventListener('install', (event) => {
